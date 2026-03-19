@@ -6,6 +6,7 @@ const authRoutes = require("./src/routes/authRoutes");
 const uploadRoutes = require("./src/routes/uploadRoutes");
 const chatRoutes = require("./src/routes/chatRoutes");
 const pdfRoutes = require("./src/routes/pdfRoutes");
+const documentRoutes = require("./src/routes/documentRoutes");
 
 const app = express();
 
@@ -36,6 +37,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/pdf", pdfRoutes);
+app.use("/api/documents", documentRoutes);
 
 /* =========================
    Start server

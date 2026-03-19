@@ -14,29 +14,53 @@
 //   extractPDFText,
 // };
 
+// const fs = require("fs");
+// const { PDFParse } = require("pdf-parse");
+
+// async function extractPDFText(filePath) {
+//   try {
+//     const dataBuffer = await fs.promises.readFile(filePath);
+//     const uint8Array = new Uint8Array(dataBuffer);
+
+//     const parser = new PDFParse({ data: uint8Array });
+//     const result = await parser.getText();
+
+//     return {
+//       pages: result.pages, // ← IMPORTANT
+//       numPages: result.total,
+//     };
+//   } catch (error) {
+//     console.error("Error in extractPDFText:", error);
+//     throw error;
+//   }
+// }
+// module.exports = {
+//   extractPDFText,
+// };
+
 const fs = require("fs");
 const { PDFParse } = require("pdf-parse");
 
 async function extractPDFText(filePath) {
   try {
-    const dataBuffer = fs.readFileSync(filePath);
-
-    // FIX: Convert Buffer to Uint8Array as required by v2
+    const dataBuffer = await fs.promises.readFile(filePath);
     const uint8Array = new Uint8Array(dataBuffer);
 
-    // Initialize the parser with the data object
     const parser = new PDFParse({ data: uint8Array });
-
     const result = await parser.getText();
 
-    // In v2, the result usually contains the text property
-    return result.text;
+    return {
+      pages: result.pages.map((p, index) => ({
+        page: index + 1,
+        text: p.text,
+      })),
+      numPages: result.total,
+    };
   } catch (error) {
     console.error("Error in extractPDFText:", error);
     throw error;
   }
 }
-
 module.exports = {
   extractPDFText,
 };

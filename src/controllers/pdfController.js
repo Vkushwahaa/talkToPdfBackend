@@ -1,8 +1,8 @@
+const fs = require("fs");
 const supabase = require("../config/supabaseClient");
 const { extractPDFText } = require("../utils/pdfParser");
 const { uploadPDFToStorage } = require("../services/storageService");
 const { processDocument } = require("../services/ingestionService");
-const upload = require("../middleware/uploadMiddleware");
 
 async function uploadPDF(req, res) {
   try {
@@ -14,7 +14,8 @@ async function uploadPDF(req, res) {
       });
     }
 
-    const text = await extractPDFText(file.path);
+    // 🔹 now returns pages instead of text
+    const { pages, numPages } = await extractPDFText(file.path);
 
     const storage = await uploadPDFToStorage(file.path, file.filename);
 
@@ -24,25 +25,34 @@ async function uploadPDF(req, res) {
         uploaded_by: req.user.userId,
         filename: file.filename,
         supabase_path: storage.path,
+        title: file.originalname,
+        num_pages: numPages,
       })
       .select()
       .single();
 
-    if (error) {
-      throw error;
-    }
-    await processDocument(text, data.id);
+    if (error) throw error;
+
+    // 🔹 pass pages instead of text
+    await processDocument(pages, data.id);
+
+    // delete temp file
+    await fs.promises.unlink(file.path);
+
     res.json({
       message: "PDF uploaded",
       document: data,
-      extractedLength: text.length,
+      pagesProcessed: pages.length,
+      numPages,
     });
   } catch (err) {
     console.error(err);
 
-    res.status(500).json({
-      error: "Upload failed",
-    });
+    if (!res.headersSent) {
+      res.status(500).json({
+        error: "Upload failed",
+      });
+    }
   }
 }
 

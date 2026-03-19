@@ -7,6 +7,8 @@ async function storeChunks(chunks, documentId) {
     text: chunk.text,
     token_count: chunk.text.length,
     embedding: chunk.embedding,
+    page_start: chunk.page_start,
+    page_end: chunk.page_end,
   }));
 
   const { error } = await supabase.from("chunks").insert(rows);

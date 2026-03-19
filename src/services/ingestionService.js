@@ -2,16 +2,29 @@ const { splitTextIntoChunks } = require("./chunkService");
 const { generateEmbedding } = require("./embeddingService");
 const { storeChunks } = require("./chunkStorageService");
 
-async function processDocument(text, documentId) {
-  const chunks = splitTextIntoChunks(text);
+async function processDocument(pages, documentId) {
+  const allChunks = [];
 
-  for (let chunk of chunks) {
-    const embedding = await generateEmbedding(chunk.text);
+  let index = 0; // global chunk index across whole document
 
-    chunk.embedding = embedding;
+  for (const page of pages) {
+    const pageChunks = splitTextIntoChunks(page.text);
+
+    for (let chunk of pageChunks) {
+      const embedding = await generateEmbedding(chunk.text);
+
+      chunk.embedding = embedding;
+      chunk.page_start = page.page;
+      chunk.page_end = page.page;
+      chunk.chunk_index = index++;
+
+      console.log("CHUNK PAGE:", chunk.page_start);
+
+      allChunks.push(chunk);
+    }
   }
 
-  await storeChunks(chunks, documentId);
+  await storeChunks(allChunks, documentId);
 }
 
 module.exports = {
